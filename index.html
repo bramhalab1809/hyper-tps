@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HYPER TPS — Open World Multiplayer 3C</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="game-canvas" tabindex="0"></canvas>
+    <div id="damage-vignette"></div>
+
+    <!-- 8X SNIPER SCOPE OVERLAY -->
+    <div id="sniper-scope" aria-hidden="true">
+      <svg viewBox="0 0 400 400" fill="none">
+        <circle cx="200" cy="200" r="186" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="2"/>
+        <circle cx="200" cy="200" r="182" stroke="#0f172a" stroke-width="4"/>
+        <line x1="18" y1="200" x2="188" y2="200" stroke="#e2e8f0" stroke-opacity="0.82" stroke-width="1.2"/>
+        <line x1="212" y1="200" x2="382" y2="200" stroke="#e2e8f0" stroke-opacity="0.82" stroke-width="1.2"/>
+        <line x1="200" y1="18" x2="200" y2="188" stroke="#e2e8f0" stroke-opacity="0.82" stroke-width="1.2"/>
+        <line x1="200" y1="212" x2="200" y2="382" stroke="#e2e8f0" stroke-opacity="0.82" stroke-width="1.2"/>
+        <line x1="18" y1="200" x2="96" y2="200" stroke="#020617" stroke-width="4.5"/>
+        <line x1="304" y1="200" x2="382" y2="200" stroke="#020617" stroke-width="4.5"/>
+        <line x1="200" y1="304" x2="200" y2="382" stroke="#020617" stroke-width="4.5"/>
+        <line x1="194" y1="226" x2="206" y2="226" stroke="#38bdf8" stroke-width="1.3"/>
+        <line x1="191" y1="252" x2="209" y2="252" stroke="#38bdf8" stroke-width="1.3"/>
+        <line x1="194" y1="278" x2="206" y2="278" stroke="#38bdf8" stroke-width="1.3"/>
+        <line x1="174" y1="195" x2="174" y2="205" stroke="#38bdf8" stroke-width="1.2"/>
+        <line x1="148" y1="195" x2="148" y2="205" stroke="#38bdf8" stroke-width="1.2"/>
+        <line x1="226" y1="195" x2="226" y2="205" stroke="#38bdf8" stroke-width="1.2"/>
+        <line x1="252" y1="195" x2="252" y2="205" stroke="#38bdf8" stroke-width="1.2"/>
+        <circle cx="200" cy="200" r="2.6" fill="#ef4444"/>
+      </svg>
+      <div class="scope-hud-badge">8X OPTIC • HOLD BREATH</div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <div id="menu-screen" class="overlay">
+      <div class="menu-card">
+        <div class="top-bar-mini">
+          <div class="brand-badge">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>
+            Tactical 3C Arena
+          </div>
+          <div class="coin-badge">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-5 0c0 2 5 2 5 4a2.5 2.5 0 0 1-5 0M12 6v12"/></svg>
+            <span id="menu-coins">0</span>
+          </div>
+        </div>
+
+        <h1 class="menu-title">HYPER <span>TPS</span></h1>
+        <p class="menu-sub">Global FFA • Friends Rooms • Sniper 8x • Sky Bird Drops • Outfits</p>
+
+        <div class="input-row">
+          <input id="player-name-input" class="txt-input" maxlength="14" placeholder="Your Callsign (e.g. Bramha)" />
+        </div>
+
+        <!-- 2 MAIN MODES -->
+        <div class="mode-grid">
+          <button id="mode-global" class="mode-card active" type="button">
+            <div class="mode-card-head">
+              <span>GLOBAL FFA</span>
+              <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            </div>
+            <div class="mode-card-desc">Every fighter for themselves. Loot kills &amp; Sky Bird Drops!</div>
+          </button>
+
+          <button id="mode-friends" class="mode-card" type="button">
+            <div class="mode-card-head">
+              <span>FRIENDS ROOM</span>
+              <svg class="ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="mode-card-desc">4 room modes: FFA, Pick Partner, 4v4 Squad &amp; 1v1 Duel.</div>
+          </button>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-primary" type="button">
+            <svg class="ic" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg>
+            <span id="btn-play-label">PLAY GLOBAL FFA</span>
+          </button>
+          <div class="btn-row">
+            <button id="btn-open-outfits" class="btn btn-blue" type="button">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+              OUTFITS
+            </button>
+            <button id="btn-open-control" class="btn btn-secondary" type="button">
+              <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              CONTROLS
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FRIENDS ROOM SCREEN (4 ROOM MODES) -->
+    <div id="room-screen" class="overlay hidden">
+      <div class="menu-card">
+        <div class="brand-badge">Friends Custom Room</div>
+        <h2 class="menu-title" style="font-size:26px;">CHOOSE <span>ROOM MODE</span></h2>
+        <p class="menu-sub">Share Room Code with friends or play immediately with smart teammates</p>
+
+        <div class="room-code-box">
+          <span style="font-size:11px;font-weight:800;color:var(--muted);">ROOM</span>
+          <input id="room-code-input" class="room-code-input" maxlength="6" value="S3A7" />
+          <button id="btn-gen-code" class="hud-btn" type="button">NEW</button>
+          <button id="btn-copy-code" class="hud-btn" type="button">COPY</button>
+        </div>
+
+        <div class="room-subgrid">
+          <button class="sub-opt active" data-rmode="ffa" type="button">
+            <div class="sub-opt-title">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg>
+              1. Free-For-All
+            </div>
+            <div class="sub-opt-desc">Sab ek-dusre ko marein (6 fighters)</div>
+          </button>
+
+          <button class="sub-opt" data-rmode="duo" type="button">
+            <div class="sub-opt-title">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+              2. Pick Partner
+            </div>
+            <div class="sub-opt-desc">2v2 Duo — apna Blue saathi chuno</div>
+          </button>
+
+          <button class="sub-opt" data-rmode="squad" type="button">
+            <div class="sub-opt-title">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              3. 4v4 Squad War
+            </div>
+            <div class="sub-opt-desc">Blue Squad (4) vs Red Squad (4)</div>
+          </button>
+
+          <button class="sub-opt" data-rmode="duel" type="button">
+            <div class="sub-opt-title">
+              <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+              4. 1v1 Strategic
+            </div>
+            <div class="sub-opt-desc">Pure tactical 1v1 + Sky Bird Drops</div>
+          </button>
+        </div>
+
+        <div class="input-row" style="margin-top:10px;">
+          <input id="hf-server-input" class="txt-input" style="font-size:11px;" placeholder="HF WebSocket URL (e.g. wss://bramha1809-hyper-tps-server.hf.space/ws)" />
+        </div>
+
+        <div class="btn-row" style="margin-top:14px;">
+          <button id="btn-room-back" class="btn btn-secondary" type="button">Back</button>
+          <button id="btn-room-start" class="btn btn-primary" type="button">Launch Room</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIMITED OUTFITS SHOP -->
+    <div id="outfit-screen" class="overlay hidden">
+      <div class="menu-card">
+        <div class="top-bar-mini">
+          <div class="brand-badge">Armory • Limited Editions</div>
+          <div class="coin-badge">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-5 0c0 2 5 2 5 4a2.5 2.5 0 0 1-5 0M12 6v12"/></svg>
+            <span id="shop-coins">0</span>
+          </div>
+        </div>
+        <h2 class="menu-title" style="font-size:26px;">TACTICAL <span>OUTFITS</span></h2>
+        <p class="menu-sub">Earn coins from Kills, Loot Crates &amp; Sky Bird Drops</p>
+
+        <div id="outfit-grid" class="outfit-grid"></div>
+
+        <div class="menu-actions" style="margin-top:12px;">
+          <button id="btn-outfit-back" class="btn btn-secondary" type="button">Back to Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTROL & QUALITY SCREEN -->
+    <div id="control-screen" class="overlay hidden">
+      <div class="menu-card">
+        <div class="brand-badge">Controls &amp; Low-Lag Engine</div>
+        <h2 class="menu-title" style="font-size:26px;">INPUT &amp; <span>PERF</span></h2>
+
+        <div class="control-options">
+          <button id="opt-pc" class="opt-card active" type="button">
+            <svg class="ic ic-lg" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            <span class="opt-label">PC</span>
+            <span class="opt-desc">WASD + Mouse + 1-5 + 8x + H</span>
+          </button>
+          <button id="opt-mobile" class="opt-card" type="button">
+            <svg class="ic ic-lg" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+            <span class="opt-label">MOBILE</span>
+            <span class="opt-desc">Joystick + Touch Look</span>
+          </button>
+        </div>
+
+        <div class="control-options" style="margin-top:10px;">
+          <button id="qual-low" class="opt-card active" type="button">
+            <span class="opt-label">LOW LAG (60 FPS)</span>
+            <span class="opt-desc">Best for Android &amp; Low PC</span>
+          </button>
+          <button id="qual-med" class="opt-card" type="button">
+            <span class="opt-label">CRISP (HD)</span>
+            <span class="opt-desc">Sharper Resolution</span>
+          </button>
+        </div>
+
+        <div id="control-guide" class="key-guide"></div>
+
+        <div class="btn-row" style="margin-top:14px;">
+          <button id="btn-control-back" class="btn btn-secondary" type="button">Back</button>
+          <button id="btn-control-play" class="btn btn-primary" type="button">Play Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div id="gameover-screen" class="overlay hidden">
+      <div class="menu-card">
+        <div class="brand-badge" style="color:#fecaca;border-color:rgba(239,68,68,0.5);background:rgba(239,68,68,0.18);">Match Summary</div>
+        <h2 class="menu-title" style="font-size:30px;">ELIMINATED</h2>
+        <p class="menu-sub">Coins &amp; Outfit progress saved automatically</p>
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-lbl">Kills</div><div class="stat-val" id="go-kills">0</div></div>
+          <div class="stat-box"><div class="stat-lbl">Coins +</div><div class="stat-val" id="go-coins" style="color:var(--gold);">0</div></div>
+          <div class="stat-box"><div class="stat-lbl">Best</div><div class="stat-val" id="go-best" style="color:var(--blue);">0</div></div>
+        </div>
+        <div class="menu-actions">
+          <button id="btn-restart" class="btn btn-primary" type="button">PLAY AGAIN</button>
+          <button id="btn-go-menu" class="btn btn-secondary" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- IN-GAME HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-group">
+          <button id="btn-menu" class="hud-btn" type="button">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            MENU
+          </button>
+          <span class="pill" style="color:#fca5a5;">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>
+            <span id="kill-count">0</span>
+          </span>
+          <span class="pill" style="color:#fde68a;">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-5 0c0 2 5 2 5 4a2.5 2.5 0 0 1-5 0"/></svg>
+            <span id="hud-coins">0</span>
+          </span>
+          <span id="team-score-pill" class="pill" style="color:#bae6fd;">BLUE <span id="blue-score">0</span> - <span id="red-score" style="color:#fca5a5;">0</span> RED</span>
+        </div>
+        <div class="hud-group">
+          <span id="mode-badge-hud" class="pill" style="color:#cbd5e1;">GLOBAL</span>
+          <span id="net-status-pill" class="pill" style="color:#94a3b8;">SOLO BOTS</span>
+          <span id="fps-counter" class="pill" style="color:#86efac;">60 FPS</span>
+          <button id="btn-mute" class="hud-btn" type="button" aria-label="Toggle Sound">
+            <svg id="ic-sound" class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="hp-panel">
+        <div class="hp-head"><span>ARMOR / HP</span><span id="hp-text">100 / 100</span></div>
+        <div class="hp-track"><div id="hp-fill"></div></div>
+        <div class="medkit-row">
+          <span>MEDKITS: <strong id="medkit-count">1</strong></span>
+          <button id="btn-heal-hud" type="button">
+            <svg class="ic" style="width:12px;height:12px;" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            HEAL [H]
+          </button>
+        </div>
+      </div>
+
+      <div id="minimap-wrap"><canvas id="minimap" width="120" height="120"></canvas></div>
+      <div id="kill-feed"></div>
+
+      <div id="crosshair">
+        <span class="ch-dot"></span>
+        <span class="ch-line ch-top"></span>
+        <span class="ch-line ch-bot"></span>
+        <span class="ch-line ch-left"></span>
+        <span class="ch-line ch-right"></span>
+        <span class="ch-melee"></span>
+      </div>
+      <div id="hitmarker"></div>
+
+      <div id="ammo-panel">
+        <div id="weapon-name">DAGGER</div>
+        <div id="ammo-readout">INF</div>
+        <div id="reload-status"></div>
+      </div>
+
+      <div id="weapon-bar">
+        <button class="w-slot active" data-slot="0" type="button">
+          <span class="w-key">1</span>
+          <svg class="ic" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/></svg>
+          <span class="w-lbl">Dagger</span>
+        </button>
+        <button class="w-slot" data-slot="1" type="button">
+          <span class="w-key">2</span>
+          <svg class="ic" viewBox="0 0 24 24"><path d="M3 8h15l2 2v3h-5l-2 6H9l1.5-6H3z"/></svg>
+          <span class="w-lbl">Pistol</span>
+        </button>
+        <button class="w-slot" data-slot="2" type="button">
+          <span class="w-key">3</span>
+          <svg class="ic" viewBox="0 0 24 24"><path d="M2 10h19v3h-6l-1 5h-3l1-5H7l-2 3H2z"/></svg>
+          <span class="w-lbl">Rifle</span>
+        </button>
+        <button class="w-slot" data-slot="3" type="button">
+          <span class="w-key">4</span>
+          <svg class="ic" viewBox="0 0 24 24"><path d="M2 11h18v3H8l-3 3H2z"/><path d="M10 14h6"/></svg>
+          <span class="w-lbl">Shotgun</span>
+        </button>
+        <button class="w-slot" data-slot="4" type="button">
+          <span class="w-key">5</span>
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+          <span class="w-lbl">Sniper 8x</span>
+        </button>
+      </div>
+
+      <div id="pc-tip">
+        <b>WASD</b> Move • <b>LMB</b> Fire • <b>RMB</b> ADS • <b>1-5</b> Weapons (5=Sniper 8x) • <b>R</b> Reload • <b>H</b> Medkit
+      </div>
+    </div>
+
+    <!-- MOBILE TOUCH CONTROLS -->
+    <div id="mobile-controls" class="hidden">
+      <div id="joy-zone"></div>
+      <div id="look-zone"></div>
+      <div id="joy-base"><div id="joy-knob"></div></div>
+      <button id="btn-sprint" class="touch-btn" type="button">RUN</button>
+      <button id="btn-jump" class="touch-btn" type="button">JUMP</button>
+      <button id="btn-ads" class="touch-btn" type="button">ADS</button>
+      <button id="btn-reload" class="touch-btn" type="button">RLD</button>
+      <button id="btn-fire" class="touch-btn" type="button">FIRE</button>
+    </div>
+
+    <div id="toast"></div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/network.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
