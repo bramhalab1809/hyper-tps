@@ -543,6 +543,7 @@
 
           rp = {
             id: data.id, name: data.name || 'Player', team: data.team || 'ffa', outfit: data.outfit || 'ranger',
+            baseVest: o.vest, hitFlash: 0,
             rig, hpGroup, hpFill: fill, shadow: sh,
             pos: new THREE.Vector3(data.pos ? data.pos[0] : 0, data.pos ? data.pos[1] : 0, data.pos ? data.pos[2] : 0),
             targetPos: new THREE.Vector3(data.pos ? data.pos[0] : 0, data.pos ? data.pos[1] : 0, data.pos ? data.pos[2] : 0),
@@ -576,9 +577,24 @@
         remotePlayers.delete(id);
       }
 
+      function updateRemoteHpVisual(rp) {
+        const pct = Math.max(0.01, Math.min(1, rp.hp / 100));
+        rp.hpFill.scale.x = pct;
+        rp.hpFill.position.x = -(1 - pct) * 0.445;
+        const isAlly = (mainMode === 'friends' && (roomSubMode === 'duo' || roomSubMode === 'squad') && rp.team === window.HyperNet.getTeam());
+        if (!isAlly) {
+          rp.hpFill.material.color.setHex(pct > 0.55 ? 0xf43f5e : (pct > 0.25 ? 0xf59e0b : 0xef4444));
+        }
+        rp.rig.root.visible = rp.alive;
+        rp.hpGroup.visible = rp.alive;
+        rp.shadow.visible = rp.alive;
+      }
+
       function updateRemotePlayers(dt) {
         remotePlayers.forEach((rp) => {
           if (!rp.alive) return;
+          if (rp.hitFlash > 0) { rp.hitFlash -= dt; rp.rig.vestMat.color.setHex(0xffffff); }
+          else rp.rig.vestMat.color.setHex(rp.baseVest);
           const moved = rp.pos.distanceTo(rp.targetPos);
           rp.pos.lerp(rp.targetPos, Math.min(1, dt * 14));
           let dy = rp.targetYaw - rp.yaw;
@@ -625,6 +641,19 @@
         onPlayerState(msg) {
           upsertRemotePlayer(msg);
         },
+        onPlayerHp(msg) {
+          if (msg.id === window.HyperNet.getId()) {
+            player.hp = Math.max(0, msg.hp);
+            updateHUD();
+            return;
+          }
+          const rp = remotePlayers.get(msg.id);
+          if (!rp) return;
+          if (msg.hp < rp.hp) rp.hitFlash = 0.14;
+          rp.hp = Math.max(0, msg.hp);
+          if (typeof msg.alive === 'boolean') rp.alive = msg.alive;
+          updateRemoteHpVisual(rp);
+        },
         onRemoteShoot(msg) {
           if (msg.from && msg.to) {
             spawnTracer(
@@ -649,19 +678,33 @@
         onKillEvent(msg) {
           if (typeof msg.blueScore === 'number') player.blueScore = msg.blueScore;
           if (typeof msg.redScore === 'number') player.redScore = msg.redScore;
+          // Immediately hide dead remote player & drop death loot crate on everyone's screen!
+          const victimRp = remotePlayers.get(msg.victimId);
+          if (victimRp) {
+            victimRp.hp = 0;
+            victimRp.alive = false;
+            updateRemoteHpVisual(victimRp);
+            const lx = msg.victimPos ? msg.victimPos[0] : victimRp.pos.x;
+            const lz = msg.victimPos ? msg.victimPos[2] : victimRp.pos.z;
+            spawnLoot(lx, lz, 'medkit');
+          }
           if (msg.killerId === window.HyperNet.getId()) {
             player.kills += 1;
             const reward = msg.headshot ? 30 : 20;
             addCoins(reward);
-            player.hitIsKill = true; player.hitFlashTimer = 0.22;
+            player.hitIsKill = true; player.hitFlashTimer = 0.28;
             Sound.kill();
+            showToast(`ELIMINATED ${msg.victimName}! +${reward} Coins`);
           }
           addKillFeed(`${msg.killerName} eliminated ${msg.victimName}${msg.headshot ? ' [HS]' : ''}`, '#f59e0b');
           updateHUD();
         },
         onPlayerRespawn(id) {
           const rp = remotePlayers.get(id);
-          if (rp) { rp.alive = true; rp.hp = 100; rp.rig.root.visible = true; rp.shadow.visible = true; }
+          if (rp) {
+            rp.alive = true; rp.hp = 100;
+            updateRemoteHpVisual(rp);
+          }
         }
       });
 
@@ -744,6 +787,7 @@
         if (player.hp >= player.maxHp) { showToast('HP already full'); return; }
         player.medkits -= 1;
         player.hp = Math.min(player.maxHp, player.hp + 45);
+        if (window.HyperNet.isConnected()) window.HyperNet.sendHeal(45);
         Sound.heal();
         showToast('+45 HP Restored');
         updateHUD();
@@ -830,6 +874,19 @@
               if (tmpV1.dot(tmpF) > 0.25) damageFighter(f, w.damage, f.pos.clone().add(new THREE.Vector3(0, 1.3, 0)), tmpF.clone().negate(), true, false);
             }
           }
+          remotePlayers.forEach((rp) => {
+            const isAlly = (mainMode === 'friends' && (roomSubMode === 'duo' || roomSubMode === 'squad') && rp.team === window.HyperNet.getTeam());
+            if (!rp.alive || isAlly) return;
+            tmpV1.subVectors(rp.pos, player.pos);
+            if (Math.hypot(tmpV1.x, tmpV1.z) <= w.range + 0.8) {
+              tmpV1.y = 0; tmpV1.normalize();
+              if (tmpV1.dot(tmpF) > 0.25) {
+                spawnSparkBurst(rp.pos.clone().add(new THREE.Vector3(0, 1.3, 0)), tmpF.clone().negate(), 4, true);
+                player.hitIsKill = false; player.hitFlashTimer = 0.14; Sound.hit();
+                window.HyperNet.sendHit(rp.id, w.damage, false, 'dagger');
+              }
+            }
+          });
           return;
         }
 

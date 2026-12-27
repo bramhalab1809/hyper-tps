@@ -74,6 +74,8 @@ window.HyperNet = (function () {
         if (callbacks.onStatus) callbacks.onStatus(true, msg.count || 1);
       } else if (msg.type === 'player_state') {
         if (callbacks.onPlayerState) callbacks.onPlayerState(msg);
+      } else if (msg.type === 'player_hp') {
+        if (callbacks.onPlayerHp) callbacks.onPlayerHp(msg);
       } else if (msg.type === 'remote_shoot') {
         if (callbacks.onRemoteShoot) callbacks.onRemoteShoot(msg);
       } else if (msg.type === 'take_damage') {
@@ -104,7 +106,6 @@ window.HyperNet = (function () {
     }
   }
 
-  // Throttled to ~15 Hz for low-lag mobile & low-end PC play
   function sendState(stateObj) {
     if (!connected || !ws || ws.readyState !== WebSocket.OPEN) return;
     const now = performance.now();
@@ -121,6 +122,10 @@ window.HyperNet = (function () {
     send({ type: 'hit', targetId, damage: Math.round(damage), headshot: !!headshot, weapon: weaponId });
   }
 
+  function sendHeal(amount) {
+    send({ type: 'heal', amount: Math.round(amount || 45) });
+  }
+
   function sendRespawn() {
     send({ type: 'respawn' });
   }
@@ -132,6 +137,7 @@ window.HyperNet = (function () {
     sendState,
     sendShoot,
     sendHit,
+    sendHeal,
     sendRespawn,
     isConnected: () => connected,
     getId: () => myId,
